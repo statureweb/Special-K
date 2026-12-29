@@ -1,13 +1,17 @@
-# SPECIAL K
+# SPECIAL K — Fashion Boutique
 
-[Open the private storefront](https://special-k-fashion-boutique.tensaiblack.chatgpt.site/) · [View the white Iconic Tee](https://special-k-fashion-boutique.tensaiblack.chatgpt.site/#rail/iconic-white) · [Open the boutique layout](https://special-k-fashion-boutique.tensaiblack.chatgpt.site/boutique.html)
+Version française, prête pour un hébergement statique. Tous les fichiers de la boutique sont inclus (portant interactif, 22 pièces, photos, angles à 360°, favoris, panier et bibliothèques JavaScript).
 
-The preview requires the owner’s ChatGPT account. This private repository contains the matching static storefront, with both layouts, the interactive rail, 22 pieces, eight angles per piece and 87 close-ups.
+## Déploiement GitHub Pages
 
-## Run a local preview
+1. Décompresser cette archive.
+2. Ouvrir le dépôt SPECIAL K existant dans GitHub Desktop ou dans un clone Git local.
+3. Copier le contenu décompressé à la racine du dépôt, en remplaçant les anciens fichiers de la boutique. Conserver le dossier .git et les autres fichiers nécessaires au dépôt. Vérifier que index.html et .nojekyll sont bien à la racine.
+4. Faire un commit et pousser les modifications sur la branche destinée à l'hébergement.
+5. Dans Settings > Pages du dépôt, choisir Deploy from a branch, sélectionner la branche appropriée (par exemple main) et le dossier / (root), puis enregistrer. Si GitHub Pages est déjà configuré sur cette branche et ce dossier, conserver la configuration existante.
 
-From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` and open [the storefront](http://127.0.0.1:8000/) or [the boutique](http://127.0.0.1:8000/boutique.html). The site has no build step. Its modules, catalogue images and three.js assets are included.
+Aucune installation ou compilation n'est nécessaire. La page d'accueil est index.html et la seconde version est boutique.html.
 
-## Access
+IMPORTANT : conserver le dépôt privé. Vérifier les paramètres et la disponibilité du contrôle d'accès de GitHub Pages avant toute publication. Un dépôt privé ne garantit pas un site Pages privé. Ne pas activer une publication publique si la confidentialité est requise.
 
-Keep the repository and the live preview private. The shared preview is hosted separately. Pushing changes here does not automatically update it.
+Le numéro WhatsApp de la boutique reste à renseigner. Le panier prépare actuellement un message à partager en choisissant le destinataire dans WhatsApp.
