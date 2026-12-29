@@ -1,7 +1,13 @@
 import {railMarkup,initRail} from './rail.js';
 import {garment,installMotion,heart,heartDefs,splash,bag,fillBag} from './rose.js';
 import {PHOTO_PRODUCTS} from './photo-studio.js';
+import {loadInventory,isAvailable,stockLabel,stockBadge,sizeChoices,SIZES} from './stock.js';
 const P=window.PRODUCTS,theme=document.body.dataset.theme, boutique=theme==='boutique', $=s=>document.querySelector(s);
+await loadInventory(P);
+const chosenSizes=new Map(P.map(p=>[p.id,p.availableSizes[0]||'']));
+const chosen=p=>chosenSizes.get(p.id)||'';
+const variantKey=(id,size)=>Number(id)+':'+size;
+const parseVariant=key=>{const [id,size]=String(key).split(':');const p=item(id);return {p,size:size||p?.legacySize||''}};
 const cash=n=>new Intl.NumberFormat('fr-FR').format(n).replace(/\u202f/g,' ')+' FCFA';
 const icons={bag:'<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 016 0v3"/>',search:'<circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4 4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',cube:'<path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v9l9 5 9-5V8M12 13v9"/>',truck:'<path d="M3 5h12v12H3zM15 10h4l3 4v3h-7M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm13 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>',shield:'<path d="m12 3 8 3v6c0 4-3.5 7.3-8 9-4.5-1.7-8-5-8-9V6l8-3Z"/><path d="m8.5 12 2.5 2.5 5-5"/>',rotate:'<path d="M20 7v5h-5M4 17v-5h5M20 12a8 8 0 0 0-13.7-5.7M4 12a8 8 0 0 0 13.7 5.7"/>',check:'<path d="m5 12 5 5L19 7"/>',arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'};
 // Bootstrap Icons v1.11.3, see vendor/bootstrap-icons-LICENSE.txt
@@ -22,7 +28,10 @@ function savedFavorites(){
 }
 function savedCart(){
  const values=readSaved(cartKey,{});
- return Object.fromEntries(Object.entries(values).filter(([id,n])=>item(id)&&Number.isInteger(n)&&n>0));
+ const result={};
+ if(!values||typeof values!=='object'||Array.isArray(values))return result;
+ for(const [key,n] of Object.entries(values)){const {p,size}=parseVariant(key);if(p&&SIZES.includes(size)&&Number.isInteger(n)&&n>0){const k=variantKey(p.id,size);result[k]=(result[k]||0)+n}}
+ return result;
 }
 function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
 cart=savedCart();fav=savedFavorites();
@@ -75,7 +84,7 @@ function initial(){
   toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
  }
  renderCollection();renderLooks();updateCount();syncHearts();installMotion();
- rail=initRail({item,cash,isFavorite:id=>fav.includes(id),escapeHTML,syncBagButton});
+ rail=initRail({item,cash,isFavorite:id=>fav.includes(id),escapeHTML,syncBagButton,chosen});
  document.addEventListener('click',handleClick);
  $('#sort').addEventListener('change',e=>{sort=e.target.value;renderCollection()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#overlay').classList.contains('open'))closePanels();if(e.key==='Tab'&&$('#overlay').classList.contains('open')){let root=document.querySelector('.drawer.open,.dialog.open,.mobile-navigation.open');let controls=root?[...root.querySelectorAll('button:not([disabled]),a[href],input,select,textarea')].filter(x=>x.offsetWidth||x.offsetHeight):[];if(controls.length){if(e.shiftKey&&document.activeElement===controls[0]){e.preventDefault();controls.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===controls.at(-1)){e.preventDefault();controls[0].focus()}}}});
@@ -91,7 +100,9 @@ function productCard(p){
   </div>
   <div class="product-info">
     <button class="product-name" data-detail="${p.id}">${escapeHTML(p.name)}</button>
-    <div class="product-sub"><span class="swatch" style="--color:${p.swatch}"></span>${escapeHTML(p.color)} · Taille ${p.size}</div>
+    <div class="product-sub"><span class="swatch" style="--color:${p.swatch}"></span>${escapeHTML(p.color)}</div>
+    ${stockBadge(p)}
+    ${sizeChoices(p,chosen(p),{small:true})}
     <div class="product-line"><strong class="price">${cash(p.price)}</strong><button class="add" data-add="${p.id}" aria-label="Ajouter ${label} au panier">${ic('bag')}<span>Ajouter au panier</span></button></div>
   </div>
  </article>`;
@@ -117,11 +128,15 @@ function renderLooks(){
  }).join('');
 }
 function syncBagButton(button){
- const id=Number(button.dataset.add),qty=cart[id]||0;
+ const id=Number(button.dataset.add),p=item(id);
+ if(!p)return;
+ const size=chosen(p),available=isAvailable(p,size),qty=cart[variantKey(id,size)]||0;
+ button.disabled=!available;
+ if(!available){const unavailable=stockLabel(p);button.querySelector('span').textContent=unavailable;button.setAttribute('aria-label',unavailable);button.title=unavailable;setBagState(button,0);return;}
  const name=productLabel(id);
  const small=button.matches('.small,.product-line .add');
  const text=qty?(small?'Au panier':qty+' au panier'):(small?'Ajouter':'Ajouter au panier');
- const description=qty?qty+' au panier. Ajouter un exemplaire de '+name:'Ajouter '+name+' au panier';
+ const description=(qty?qty+' au panier. Ajouter un exemplaire de '+name:'Ajouter '+name+' au panier')+' · Taille '+size;
  button.querySelector('span').textContent=text;
  button.setAttribute('aria-label',description);
  button.title=description;
@@ -154,7 +169,7 @@ function toast(message,origin){
  note.classList.add('show');
  toastTimer=setTimeout(()=>note.classList.remove('show'),2300);
 }
-function add(id,origin){id=Number(id);cart[id]=(cart[id]||0)+1;persist(cartKey,cart);updateCount();toast(item(id).name+' · Ajout au panier',origin);if($('#drawer').classList.contains('open')&&$('#drawer-title').textContent==='Mon panier')renderCart()}
+function add(id,origin){const p=item(id);if(!p)return false;const size=chosen(p);if(!isAvailable(p,size)){toast('Cette taille est indisponible');return false}const key=variantKey(p.id,size);cart[key]=(cart[key]||0)+1;persist(cartKey,cart);updateCount();toast(p.name+' · Taille '+size+' · Ajout au panier',origin);if($('#drawer').classList.contains('open')&&$('#drawer-title').textContent==='Mon panier')renderCart();return true}
 function syncHearts(){
  const nav=$('.fav-nav');
  nav.dataset.full=String(fav.length>0);
@@ -204,7 +219,8 @@ function openDetail(id){
  <div class="detail-info"><p class="inline-kicker">Special K · ${p.cat}</p>
  <h2>${escapeHTML(p.name)}</h2>
  <div class="price">${cash(p.price)}</div><p>${escapeHTML(p.desc)}</p>
- <div class="product-sub"><span class="swatch" style="--color:${p.swatch}"></span>${escapeHTML(p.color)} · Taille ${p.size}</div>
+ <div class="product-sub"><span class="swatch" style="--color:${p.swatch}"></span>${escapeHTML(p.color)} ${stockBadge(p)}</div>
+ <div class="detail-sizes"><span class="size-label">Taille</span>${sizeChoices(p,chosen(p))}</div>
  <button class="btn" data-add="${p.id}">${ic('bag')}<span>Ajouter au panier</span></button>
  <button class="btn outline" data-model="${p.id}">${ic('rotate')} Voir à 360°</button>
  <button class="btn soft" data-fav="${p.id}" aria-pressed="${saved}">${ic('heart')} <span>${saved?'Retirer des favoris':'Ajouter aux favoris'}</span></button>
@@ -214,16 +230,18 @@ function openDetail(id){
  $('#dialog').scrollTop=0;openPanel($('#dialog'))
 }
 function openDrawer(title){$('#drawer-title').textContent=title;$('#drawer-footer').innerHTML='';openPanel($('#drawer'))}
+function cartRows(){return Object.entries(cart).map(([key,n])=>({...parseVariant(key),key,n})).filter(r=>r.p&&r.n>0)}
 function renderCart(){
- let rows=Object.entries(cart).filter(([k,n])=>n>0&&item(k)),total=rows.reduce((s,[id,n])=>s+item(id).price*n,0);
- $('#drawer-body').innerHTML=rows.length?rows.map(([id,n])=>{let p=item(id);return '<div class="cart-line"><button class="saved-image" data-model="'+p.id+'" aria-label="Voir '+escapeHTML(p.name)+' à 360°">'+previewImage(p)+'</button><div><h3>'+escapeHTML(p.name)+'</h3><p>'+escapeHTML(p.color)+' · '+p.size+'</p><div class="qty"><button data-qty="'+id+',-1" aria-label="Réduire la quantité">−</button><span>'+n+'</span><button data-qty="'+id+',1" aria-label="Augmenter la quantité">+</button></div><button class="remove" data-remove="'+id+'">Retirer</button></div><strong class="price" style="font-size:14px">'+cash(p.price*n)+'</strong></div>'}).join(''):'<div class="empty">Votre panier est vide.<p>Découvrez la collection et enregistrez vos coups de cœur.</p><button class="btn" data-action="continue">Voir la collection</button></div>';
- $('#drawer-footer').innerHTML=rows.length?'<div class="cart-total"><span>Sous-total estimé</span><span>'+cash(total)+'</span></div><p>Hors livraison. Prix indicatif.</p><button class="btn" data-action="share">'+whatsapp+' Partager sur WhatsApp</button><button class="btn outline" data-action="copy">'+ic('copy')+' Copier la commande</button><p>Le numéro de la boutique reste à renseigner. Choisissez le destinataire du message dans WhatsApp.</p>':'';
+ const rows=cartRows(),total=rows.reduce((s,{p,n})=>s+p.price*n,0);
+ const blocked=rows.some(({p,size})=>!isAvailable(p,size));
+ $('#drawer-body').innerHTML=rows.length?rows.map(({p,size,key,n})=>{const unavailable=!isAvailable(p,size);return '<div class="cart-line"><button class="saved-image" data-model="'+p.id+'" aria-label="Voir '+escapeHTML(p.name)+' à 360°">'+previewImage(p)+'</button><div><h3>'+escapeHTML(p.name)+'</h3><p>'+escapeHTML(p.color)+' · '+size+'</p>'+(unavailable?'<p class="cart-stock-warning">Taille indisponible · Retirez cet article</p>':'')+'<div class="qty"><button data-qty="'+key+',-1" aria-label="Réduire la quantité">−</button><span>'+n+'</span><button data-qty="'+key+',1" aria-label="Augmenter la quantité" '+(unavailable?'disabled':'')+'>+</button></div><button class="remove" data-remove="'+key+'">Retirer</button></div><strong class="price" style="font-size:14px">'+cash(p.price*n)+'</strong></div>'}).join(''):'<div class="empty">Votre panier est vide.<p>Découvrez la collection et enregistrez vos coups de cœur.</p><button class="btn" data-action="continue">Voir la collection</button></div>';
+ $('#drawer-footer').innerHTML=rows.length?'<div class="cart-total"><span>Sous-total estimé</span><span>'+cash(total)+'</span></div><p>Hors livraison. Prix indicatif.</p>'+(blocked?'<p class="cart-stock-warning">Retirez les tailles indisponibles pour commander.</p>':'')+'<button class="btn" data-action="share" '+(blocked?'disabled':'')+'>'+whatsapp+' Partager sur WhatsApp</button><button class="btn outline" data-action="copy" '+(blocked?'disabled':'')+'>'+ic('copy')+' Copier la commande</button><p>Le numéro de la boutique reste à renseigner. Choisissez le destinataire du message dans WhatsApp.</p>':'';
 }
-function renderFavorites(){$('#drawer-body').innerHTML=fav.length?'<div class="search-results">'+fav.map(id=>{let p=item(id);return '<div class="cart-line"><button class="saved-image" data-model="'+p.id+'" aria-label="Voir '+escapeHTML(p.name)+' à 360°">'+previewImage(p)+'</button><div><h3>'+escapeHTML(p.name)+'</h3><p>'+cash(p.price)+' · '+p.color+'</p><button class="remove" data-fav="'+id+'">Retirer</button></div><button class="btn small" data-add="'+id+'">'+ic('bag')+'<span>Ajouter</span></button></div>'}).join('')+'</div>':'<div class="empty">Aucun favori pour le moment.<p>Touchez le cœur sur une pièce pour la retrouver ici.</p></div>';syncBagButtons($('#drawer-body'))}
+function renderFavorites(){$('#drawer-body').innerHTML=fav.length?'<div class="search-results">'+fav.map(id=>{let p=item(id);return '<div class="cart-line"><button class="saved-image" data-model="'+p.id+'" aria-label="Voir '+escapeHTML(p.name)+' à 360°">'+previewImage(p)+'</button><div><h3>'+escapeHTML(p.name)+'</h3><p>'+cash(p.price)+' · '+escapeHTML(p.color)+'</p>'+stockBadge(p)+'<button class="remove" data-fav="'+id+'">Retirer</button></div><button class="btn small" data-add="'+id+'">'+ic('bag')+'<span>Ajouter</span></button></div>'}).join('')+'</div>':'<div class="empty">Aucun favori pour le moment.<p>Touchez le cœur sur une pièce pour la retrouver ici.</p></div>';syncBagButtons($('#drawer-body'))}
 const normalizeSearch=s=>s.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-’]/g,' ');
-function renderSearch(){let hits=featured.map(item).filter(p=>normalizeSearch([p.name,p.color,p.cat,p.desc].join(' ')).includes(normalizeSearch(searchText.trim())));$('#search-results').innerHTML=hits.length?hits.map(p=>'<button class="search-item" data-detail="'+p.id+'">'+previewImage(p)+'<div><strong>'+escapeHTML(p.name)+'</strong><span>'+escapeHTML(p.color)+' · '+cash(p.price)+'</span></div></button>').join(''):'<div class="empty">Aucune pièce ne correspond à votre recherche.</div>'}
-function orderText(){let rows=Object.entries(cart).filter(([k,n])=>n>0&&item(k));let total=rows.reduce((s,[id,n])=>s+item(id).price*n,0);return 'Bonjour Special K ! Je souhaite commander les articles suivants\n'+rows.map(([id,n])=>{let p=item(id);return n+' × '+p.name+' ('+p.color+', '+p.size+') — '+cash(p.price*n)}).join('\n')+'\nSous-total estimé : '+cash(total)+'\nPouvez-vous me confirmer la disponibilité, le prix total et les modalités de livraison ?'}
-async function copyOrder(){try{await navigator.clipboard.writeText(orderText());toast('Commande copiée')}catch(e){const ta=document.createElement('textarea');ta.value=orderText();document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();toast('Commande copiée')}}
+function renderSearch(){let hits=featured.map(item).filter(p=>normalizeSearch([p.name,p.color,p.cat,p.desc].join(' ')).includes(normalizeSearch(searchText.trim())));$('#search-results').innerHTML=hits.length?hits.map(p=>'<button class="search-item" data-detail="'+p.id+'">'+previewImage(p)+'<div><strong>'+escapeHTML(p.name)+'</strong><span>'+escapeHTML(p.color)+' · '+cash(p.price)+'</span>'+stockBadge(p)+'</div></button>').join(''):'<div class="empty">Aucune pièce ne correspond à votre recherche.</div>'}
+function orderText(){const rows=cartRows();if(rows.some(({p,size})=>!isAvailable(p,size)))return null;const total=rows.reduce((s,{p,n})=>s+p.price*n,0);return 'Bonjour Special K ! Je souhaite commander les articles suivants\n'+rows.map(({p,size,n})=>n+' × '+p.name+' ('+p.color+', '+size+') — '+cash(p.price*n)).join('\n')+'\nSous-total estimé : '+cash(total)+'\nPouvez-vous me confirmer la disponibilité, le prix total et les modalités de livraison ?'}
+async function copyOrder(){const text=orderText();if(!text)return;try{await navigator.clipboard.writeText(text);toast('Commande copiée')}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();toast('Commande copiée')}}
 function handleClick(e){
  const t=e.target.closest('button,a');if(e.target===$('#overlay')){closePanels();return}if(!t)return;
  if(t.dataset.railCat){
@@ -237,7 +255,8 @@ function handleClick(e){
  if(t.dataset.filter){selected=t.dataset.filter;limit=22;rail.filter(selected==='Edit'?'All':selected);renderCollection();return}
  if(t.dataset.cat){selected=t.dataset.cat;limit=22;rail.filter(selected);renderCollection();closePanels(false);return}
  if(t.dataset.detail){openDetail(Number(t.dataset.detail));return}
- if(t.dataset.add){add(t.dataset.add,t);fillBag(t);return}
+ if(t.dataset.selectSize){const p=item(t.dataset.sizeProduct),size=t.dataset.selectSize;if(isAvailable(p,size)){chosenSizes.set(p.id,size);document.querySelectorAll('[data-size-group="'+p.id+'"] button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.selectSize===size)));syncBagButtons(document)}return}
+ if(t.dataset.add){if(add(t.dataset.add,t))fillBag(t);return}
  if(t.dataset.fav){toggleFav(t.dataset.fav,t);return}
  if(t.hasAttribute('data-shot')){switchShot(t);return}
  if(t.dataset.model){
@@ -249,7 +268,7 @@ function handleClick(e){
    rail.inspect(id);
    return
  }
- if(t.dataset.qty){let [id,n]=t.dataset.qty.split(',').map(Number);cart[id]=Math.max(0,(cart[id]||0)+n);if(!cart[id])delete cart[id];persist(cartKey,cart);updateCount();renderCart();return}
+ if(t.dataset.qty){const [key,delta]=t.dataset.qty.split(',');const n=Number(delta),{p,size}=parseVariant(key);if(!p||(n>0&&!isAvailable(p,size)))return;cart[key]=Math.max(0,(cart[key]||0)+n);if(!cart[key])delete cart[key];persist(cartKey,cart);updateCount();renderCart();return}
  if(t.dataset.remove){delete cart[t.dataset.remove];persist(cartKey,cart);updateCount();renderCart();return}
  switch(t.dataset.action){
  case'menu':openPanel($('#mobile-navigation'));break;
@@ -261,7 +280,7 @@ function handleClick(e){
  case'more':limit=22;renderCollection();break;
  case'campaign':selected='Edit';limit=22;rail.filter('All');renderCollection();$('#collection').scrollIntoView({behavior:'auto'});break;
  case'continue':closePanels(false);$('#collection').scrollIntoView({behavior:'auto'});break;
- case'share':window.open('https://wa.me/?text='+encodeURIComponent(orderText()),'_blank','noopener,noreferrer');break;
+ case'share':{const text=orderText();if(text)window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');break;}
  case'copy':copyOrder();break;
  case'contact':openDrawer('Contacter Special K');$('#drawer-body').innerHTML='<p>Parcourez la collection, ajoutez vos coups de cœur au panier et préparez votre commande.</p><p>Le numéro WhatsApp de la boutique et les modalités de livraison et de paiement restent à préciser.</p><button class="btn" data-action="cart">Ouvrir mon panier</button>';break;
  }

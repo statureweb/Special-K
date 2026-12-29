@@ -2,6 +2,7 @@ import {piece,layout,prepare,place,hitTest,projection} from './rail-art.js';
 import {inspectionMarkup,createInspection} from './rail-viewer.js';
 import {software} from './rail-canvas.js';
 import {PHOTO_PRODUCTS} from './photo-studio.js';
+import {stockBadge,sizeChoices} from './stock.js';
 
 const order=[13,12,15,18,14,17,19,22,21,20,4,16,10,11,9,6,5,8,7,2,3,1];
 const blurbs=[
@@ -56,7 +57,8 @@ export function railMarkup(ic){
    <div class="rail-type">${bow}<span></span></div>
    <div class="rail-caption" aria-live="polite" aria-atomic="true"><div class="rail-title"><h1 class="rail-name"></h1></div><p class="rail-price"></p></div>
    <p class="rail-blurb"></p>
-   <div class="rail-spec"><span class="rail-swatch"></span><span class="rail-colour"></span><span class="rail-size"></span></div>
+   <div class="rail-spec"><span class="rail-swatch"></span><span class="rail-colour"></span><span class="rail-stock"></span></div>
+   <div class="rail-sizes"></div>
    <div class="rail-cta"><button class="rail-view" type="button" aria-expanded="false" aria-controls="rail-closer">${ic('rotate')} Voir à 360°</button>
     <button class="rail-add" type="button" aria-label="Ajouter au panier">${ic('bag')}<span class="bag-label">Ajouter au panier</span></button>
     <button class="rail-heart" type="button" aria-label="Ajouter aux favoris">${ic('heart')}</button>
@@ -73,7 +75,7 @@ export function railMarkup(ic){
  </section>`;
 }
 
-export function initRail({item,cash,isFavorite,escapeHTML,syncBagButton}){
+export function initRail({item,cash,isFavorite,escapeHTML,syncBagButton,chosen}){
  const root=document.querySelector('#rail');
  const el=s=>root.querySelector(s),all=s=>root.querySelectorAll(s);
  const stage=el('.rail-stage'),slider=el('input'),view=el('.rail-view'),back=el('.rail-back'),panel=el('.rail-closer');
@@ -166,11 +168,12 @@ export function initRail({item,cash,isFavorite,escapeHTML,syncBagButton}){
    const end=words.splice(p.id===1?3:1).join(' ');
    el('.rail-name').innerHTML=escapeHTML(words.join(' '))+' <em>'+escapeHTML(end)+'</em>';
    el('.rail-price').textContent=cash(p.price);
-   el('.rail-blurb').textContent=blurbs[p.id];
+   el('.rail-blurb').textContent=p.desc!==p.originalDesc&&p.originalDesc?p.desc:blurbs[p.id];
    el('.rail-type span').textContent=p.cat;
    el('.rail-colour').textContent=p.color;
    el('.rail-swatch').style.background=p.color==='Multicolore'?'linear-gradient(120deg,#fb9856 10%,#ce4875 45%,#62aaaf 92%)':p.swatch;
-   el('.rail-size').textContent='Taille '+p.size;
+   el('.rail-stock').innerHTML=stockBadge(p);
+   el('.rail-sizes').innerHTML=sizeChoices(p,chosen(p));
    all('.digit-now').forEach(t=>t.textContent=countText(n));
    all('.digit-end').forEach(t=>t.textContent=countText(subset.length));
    slider.max=subset.length;slider.value=n;

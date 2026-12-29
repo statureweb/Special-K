@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+  ],
+  "products": {
+    "1": {
+      "name": "Trio de bodies Amara",
+      "price": 16500,
+      "description": "Un lot de trois bodies unis et ajustés, avec une encolure arrondie et de fines bretelles.",
+      "availableSizes": [
+        "S"
+      ]
+    },
+    "2": {
+      "name": "Corsaire à rayures",
+      "price": 10500,
+      "description": "Ce corsaire blanc en maille extensible est parcouru de fines rayures noires. Il s’arrête sous le genou et se termine par de petites fentes.",
+      "availableSizes": [
+        "M"
+      ]
+    },
+    "3": {
+      "name": "Corsaire Marine",
+      "price": 10500,
+      "description": "Ce corsaire taille haute épouse la silhouette. Ses fines rayures verticales se prolongent jusqu’aux fentes sous les genoux.",
+      "availableSizes": [
+        "M"
+      ]
+    },
+    "4": {
+      "name": "Corset Bordeaux",
+      "price": 13500,
+      "description": "Ce corset bordeaux à fines bretelles associe des bonnets structurés à un laçage réglable dans le dos.",
+      "availableSizes": [
+        "S"
+      ]
+    },
+    "5": {
+      "name": "T-shirt Iconic",
+      "price": 8500,
+      "description": "T-shirt ajusté en maille chinée, à col rond et manches courtes. Le motif rose « iconic. » contraste avec le dos uni.",
+      "availableSizes": [
+        "S"
+      ]
+    },
+    "6": {
+      "name": "T-shirt Iconic",
+      "price": 8500,
+      "description": "Ce t-shirt blanc ajusté en jersey extensible présente un col rond, des manches très courtes et le motif noir « iconic. » sur le devant.",
+      "availableSizes": [
+        "S"
+      ]
+    },
+    "7": {
+      "name": "T-shirt After Hours",
+      "price": 9500,
+      "description": "T-shirt noir près du corps, à manches courtes et col rond côtelé. Le texte blanc s’étend sur deux lignes.",
+      "availableSizes": [
+        "S"
+      ]
+    },
+    "8": {
+      "name": "T-shirt After Hours",
+      "price": 9500,
+      "description": "T-shirt blanc près du corps, à manches courtes et col rond côtelé. Le texte noir s’étend sur deux lignes.",
+      "availableSizes": [
+        "S"
+      ]
+    },
+    "9": {
+      "name": "Top Miami",
+      "price": 8500,
+      "description": "Ce top ajusté à manches longues mêle rose et bleu cobalt dans un paysage urbain signé Miami. Les poignets ont une ouverture pour le pouce.",
+      "availableSizes": [
+        "S"
+      ]
+    },
+    "10": {
+      "name": "Top Azure",
+      "price": 11500,
+      "description": "Trois rangées de volants bleu ciel habillent le devant de ce top dos nu et retombent en cascade sur les côtés.",
+      "availableSizes": [
+        "M"
+      ]
+    },
+    "11": {
+      "name": "Blouse Espresso",
+      "price": 18000,
+      "description": "Cette blouse courte aux motifs abstraits café et taupe se noue dans la nuque. Les manches amples se resserrent aux poignets.",
+      "availableSizes": [
+        "S"
+      ]
+    },
+    "12": {
+      "name": "Robe Riviera",
+      "price": 19500,
+      "description": "Cette robe longue bleu pétrole se noue autour du cou. Sa taille ajustée s’ouvre sur un dos plongeant à effet torsadé.",
+      "availableSizes": [
+        "S"
+      ]
+    },
+    "13": {
+      "name": "Robe Rosé",
+      "price": 18500,
+      "description": "Cette robe longue à dos nu épouse les courbes avant de s’évaser au bas de la jupe. Des bandes diagonales alternent rose et framboise.",
+      "availableSizes": [
+        "M"
+      ]
+    },
+    "14": {
+      "name": "Robe Sunset",
+      "price": 19500,
+      "description": "Une robe longue près du corps aux tons corail et orangés. Son encolure asymétrique découvre une épaule.",
+      "availableSizes": [
+        "M"
+      ]
+    },
+    "15": {
+      "name": "Robe Aqua Muse",
+      "price": 24500,
+      "description": "Cette robe bleu lagon à dos nu se noue dans la nuque. Le tissu froncé se rassemble autour d’un détail doré avant de retomber en cascade.",
+      "availableSizes": [
+        "M"
+      ]
+    },
+    "16": {
+      "name": "Caraco Dentelle",
+      "price": 11500,
+      "description": "Ce caraco ajusté aux reflets abricot associe une large bretelle en dentelle à une fine bretelle réglable. Les fleurs noires bordent le décolleté en V.",
+      "availableSizes": [
+        "S"
+      ]
+    },
+    "17": {
+      "name": "Robe Wildflower",
+      "price": 19500,
+      "description": "Une robe longue en résille à imprimé léopard brun. Ses fines bretelles se croisent dans le dos et ses volants accompagnent le mouvement.",
+      "availableSizes": [
+        "M"
+      ]
+    },
+    "18": {
+      "name": "Robe Cabana",
+      "price": 18500,
+      "description": "Cette robe courte sans manches présente un col montant et des emmanchures échancrées. Les rayures verticales suivent le mouvement de la jupe.",
+      "availableSizes": [
+        "S"
+      ]
+    },
+    "19": {
+      "name": "Robe Midnight Bloom",
+      "price": 24500,
+      "description": "Le col de cette robe fleurie se noue dans la nuque. Un volant asymétrique prolonge la jupe sur le côté.",
+      "availableSizes": [
+        "S"
+      ]
+    },
+    "20": {
+      "name": "Robe Prune",
+      "price": 18500,
+      "description": "Une robe courte moulante couleur prune. Les fronces soulignent la silhouette et les empiècements en résille dessinent un décolleté asymétrique.",
+      "availableSizes": [
+        "M"
+      ]
+    },
+    "21": {
+      "name": "Robe Rainbow",
+      "price": 24500,
+      "description": "Cette robe longue en maille ajustée alterne des bandes de couleurs verticales. De larges bretelles rouges encadrent le décolleté arrondi.",
+      "availableSizes": [
+        "S"
+      ]
+    },
+    "22": {
+      "name": "Robe Mocha",
+      "price": 21500,
+      "description": "Cette robe courte ajustée présente des bonnets dessinés et une couture froncée au dos. Une dentelle fleurie festonnée borde le décolleté et le bas de la robe.",
+      "availableSizes": [
+        "M"
+      ]
+    }
+  }
+}
