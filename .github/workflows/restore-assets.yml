@@ -1,0 +1,65 @@
+name: Restore SPECIAL K website assets
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/restore-assets.yml'
+      - 'special-k-assets-1.zip'
+      - 'special-k-assets-2.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and extract the 620 website files
+        id: extract
+        shell: bash
+        run: |
+          if [ ! -f special-k-assets-1.zip ] && [ ! -f special-k-assets-2.zip ]; then
+            test -d assets && test -d vendor && test -f .nojekyll
+            echo "restored=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          sha256sum -c <<'SUMS'
+          67bd48bf3e7f74f51f5c69c0b71e01258f13339f9df8ebd6234a83a5d1d82975  special-k-assets-1.zip
+          6f48b26034ff8ac82f2fb1499397b4d06ed5559d4e5b7047695c6acbdaa20030  special-k-assets-2.zip
+          SUMS
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          entries = {}
+          for name in ('special-k-assets-1.zip', 'special-k-assets-2.zip'):
+              with ZipFile(name) as bundle:
+                  assert bundle.testzip() is None
+                  for item in bundle.infolist():
+                      path = PurePosixPath(item.filename)
+                      assert not path.is_absolute() and '..' not in path.parts
+                      assert item.filename == '.nojekyll' or path.parts[0] in ('assets', 'vendor')
+                      assert not item.is_dir() and item.filename not in entries
+                      entries[item.filename] = bundle.read(item)
+          assert len(entries) == 620
+          for name, data in entries.items():
+              path = Path(name)
+              if path.exists():
+                  assert path.is_file() and path.read_bytes() == data, name
+              else:
+                  path.parent.mkdir(parents=True, exist_ok=True)
+                  path.write_bytes(data)
+          assert Path('index.html').is_file()
+          print('Restored', len(entries), 'verified files.')
+          PY
+          echo "restored=true" >> "$GITHUB_OUTPUT"
+      - name: Commit the restored website files
+        if: steps.extract.outputs.restored == 'true'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets vendor .nojekyll
+          git rm special-k-assets-1.zip special-k-assets-2.zip
+          git commit -m "Restore SPECIAL K garment photos and viewer libraries"
+          git push origin HEAD:main
