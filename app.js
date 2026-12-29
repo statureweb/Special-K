@@ -104,7 +104,7 @@ function renderCollection(){
  if(sort==='price-asc')products.sort((a,b)=>a.price-b.price);
  if(sort==='price-desc')products.sort((a,b)=>b.price-a.price);
  if(sort==='name')products.sort((a,b)=>a.name.localeCompare(b.name,'fr'));
- $('#collection-meta').textContent=products.length+(products.length===1?' pièce':' pièces')+' · Visuels IA';
+ $('#collection-meta').textContent=products.length+(products.length===1?' pièce':' pièces');
  $('#product-grid').innerHTML=products.slice(0,limit).map(productCard).join('')||'<div class="empty">Aucune pièce à afficher.</div>';
  syncBagButtons($('#product-grid'));
  $('#all-row').innerHTML=products.length>limit?'<button class="btn outline" data-action="more">Voir les '+products.length+' pièces</button>':'';
@@ -208,7 +208,7 @@ function openDetail(id){
  <button class="btn" data-add="${p.id}">${ic('bag')}<span>Ajouter au panier</span></button>
  <button class="btn outline" data-model="${p.id}">${ic('rotate')} Voir à 360°</button>
  <button class="btn soft" data-fav="${p.id}" aria-pressed="${saved}">${ic('heart')} <span>${saved?'Retirer des favoris':'Ajouter aux favoris'}</span></button>
- <p class="detail-note">${p.dakar?'Photos de la collection Dakar générées par IA.':'Photos du fournisseur.'} Vérifiez le prix, la disponibilité et la taille avant de commander.</p>
+ <p class="detail-note">${p.dakar?'Visuels de présentation de la collection Dakar.':'Photos du fournisseur.'} Vérifiez le prix, la disponibilité et la taille avant de commander.</p>
  </div></div>`;
  syncBagButtons($('#dialog'));
  $('#dialog').scrollTop=0;openPanel($('#dialog'))

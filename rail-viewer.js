@@ -187,7 +187,7 @@ export function createInspection(panel){
    stage.setAttribute('aria-label',active.name+' · '+active.color+' · '+(turn?'Vue à 360°, ':'')+name);
    help.textContent=turn?zoomed?'Faites glisser pour déplacer la vue. Utilisez les flèches pour changer d’angle. Touchez pour dézoomer.':'Faites glisser ou utilisez les flèches du clavier pour tourner. Agrandissez la photo ou choisissez un détail ci-dessous.':
      'Touchez pour zoomer, puis faites glisser pour déplacer la vue. Appuyez sur 0 pour revenir à la vue à 360°.'+(isPhoto?(count>1?' Balayez ou utilisez les flèches pour changer de photo.':''):' Balayez ou utilisez les flèches pour changer de détail.');
-   credit.textContent=isPhoto?(active.dakar?'Visuel IA · Collection Dakar':'Photo du fournisseur'):active.id===1?'Visuel IA · Body bordeaux du lot de 3':'Visuel IA · Coupe et détails indicatifs';
+   credit.textContent=isPhoto?(active.dakar?'Collection Dakar · Visuel de présentation':'Photo du fournisseur'):active.id===1?'Body bordeaux du lot de 3 · Visuel indicatif':'Coupe et détails indicatifs';
    if(!turnTimer)live.textContent=name;
  }
  function display(art,immediate){
